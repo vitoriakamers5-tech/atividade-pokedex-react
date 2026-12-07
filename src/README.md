@@ -26,3 +26,27 @@ Ele faz com que o useEffect seja executado quando o estado busca muda, iniciando
 **3. O que resposta.ok evita?**
 
 Ele permite verificar se a requisição foi bem-sucedida antes de transformar a resposta em JSON, ajudando a identificar erros, como quando um Pokémon não existe.
+
+## Parte 2 — Melhorias na Pokédex
+
+Nesta segunda etapa, foram adicionadas novas funcionalidades ao projeto:
+
+- Busca de Pokémon pelo nome ou número, utilizando o botão ou a tecla Enter.
+- Exibição dos seis atributos base de cada Pokémon.
+- Sistema de favoritos, permitindo adicionar e remover Pokémon.
+- Prevenção de Pokémon duplicados na lista de favoritos.
+- Armazenamento dos favoritos utilizando localStorage, mantendo os dados mesmo após atualizar a página.
+
+### Perguntas
+
+**1. Por que reaproveitar a mesma lógica de busca para o botão e a tecla Enter?**
+
+Para evitar repetir código e fazer com que os dois utilizem a mesma função de busca.
+
+**2. Como você impediu a duplicação de favoritos e por que utilizou o ID do Pokémon?**
+
+Utilizei o método some() para verificar se o Pokémon já estava na lista. O ID foi utilizado porque cada Pokémon possui um número único.
+
+**3. Qual é a função do novo useEffect e por que a escolha da dependência importa?**
+
+O novo useEffect salva os favoritos no localStorage sempre que a lista é alterada. A dependência [favoritos] faz com que o efeito seja executado quando essa lista mudar.

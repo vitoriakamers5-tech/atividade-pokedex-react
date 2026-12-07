@@ -6,6 +6,37 @@ function App() {
   const [pokemon, setPokemon] = useState(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
+  const [favoritos, setFavoritos] = useState(() => {
+  const favoritosSalvos = localStorage.getItem("pokedex-favoritos");
+
+  return favoritosSalvos ? JSON.parse(favoritosSalvos) : [];
+});
+
+  function favoritar() {
+  if (!pokemon) return;
+
+  const jaExiste = favoritos.some(
+    (item) => item.id === pokemon.id
+  );
+
+  if (!jaExiste) {
+    setFavoritos([
+      ...favoritos,
+      {
+        id: pokemon.id,
+        nome: pokemon.name,
+        imagem: pokemon.sprites.front_default
+      }
+    ]);
+  }
+}
+
+function removerFavorito(id) {
+  setFavoritos((listaAtual) =>
+    listaAtual.filter((item) => item.id !== id)
+  );
+}
+
   function pesquisarPokemon() {
   const nomeFormatado = nome.trim().toLowerCase();
 
@@ -41,6 +72,13 @@ useEffect(() => {
     });
 }, [busca]);
 
+useEffect(() => {
+  localStorage.setItem(
+    "pokedex-favoritos",
+    JSON.stringify(favoritos)
+  );
+}, [favoritos]);
+
 
   return (
     <div>
@@ -59,7 +97,12 @@ useEffect(() => {
         type="text"
         value={nome}
         onChange={(evento) => setNome(evento.target.value)}
-        placeholder="Digite o nome do Pokémon"
+        onKeyDown={(evento) => {
+          if (evento.key === "Enter") {
+            pesquisarPokemon();
+          }
+        }}
+        placeholder="Digite o nome ou número do Pokémon"
 
         style={{
         padding: "10px",
@@ -125,9 +168,54 @@ useEffect(() => {
     <p>Altura: {pokemon.height / 10} m</p>
 
     <p>Peso: {pokemon.weight / 10} kg</p>
+    
+    <h3>Atributos base</h3>
+
+    {pokemon.stats.map((atributo) => (
+      <p key={atributo.stat.name}>
+        {atributo.stat.name}: {atributo.base_stat}
+      </p>
+    ))}
+
+    <button
+  onClick={favoritar}
+  style={{
+    backgroundColor: "#e63946",
+    color: "white",
+    border: "none",
+    borderRadius: "8px",
+    padding: "10px 16px",
+    cursor: "pointer",
+    marginTop: "15px"
+  }}
+>
+  Favoritar
+</button>
+
   </div>
 )}
 
+<h2>Meus favoritos</h2>
+
+{favoritos.length === 0 ? (
+  <p>Você ainda não tem Pokémon favoritos.</p>
+) : (
+  favoritos.map((item) => (
+    <div key={item.id}>
+      <h3>{item.nome}</h3>
+
+      <img
+        src={item.imagem}
+        alt={item.nome}
+        width="100"
+      />
+
+      <button onClick={() => removerFavorito(item.id)}>
+        Remover
+      </button>
+    </div>
+  ))
+)}
 
     </div>
 
